@@ -1,0 +1,147 @@
+import sys, os, re
+import json
+
+source_file = sys.argv[1]
+ast_file = os.path.splitext(source_file)[0] + ".json"
+
+#find type, then function name, then make tree node for curly
+types = ('int')
+flags = ('(',')','if','else','=','<')#rename to operators...
+signals = ('{','}',';')
+commands = ('return')
+identifier = '[a-zA-Z]*' #regex match this...
+literal = '[0-9]+'
+
+Node =	{
+  "title": ""
+}
+root = Node.copy()
+root['title']="_start"
+def seeker(chain, i, fun):
+	print("Processing body")
+	x=0
+	for x in range(i+1, len(chain)):
+		if chain[x][1]=='}':
+			break
+	while i<x:
+		if chain[i][1]=='return':
+			print("Found return")
+			ret = Node.copy()
+			ret['title']="return block"
+			const = Node.copy()
+			const['title']="const num."
+			const['value']=chain[i+1][1]
+			ret['child']=const
+			fun['child'].append(ret)
+			break
+		if chain[i][1]=='=':
+			print("Found assignment")
+			ass = Node.copy()
+			ass['title']="assignment block"
+			ass['variable']=chain[i-1][1]
+			const = Node.copy()
+			const['title']="const num."
+			const['value']=chain[i+1][1]
+			ass['child']=const
+			fun['child'].append(ass)
+			i+=2
+		if chain[i][1]=='if':
+			print("Found if")
+			iff = Node.copy()
+			iff['title']="if block"
+			iff['child']=[]
+			comp = Node.copy()
+			comp['variable1']=chain[i+2][1]
+			comp['variable2']=chain[i+4][1]
+			comp['operation']=chain[i+3][1]
+			iff['child'].append(comp)
+			stat1 = Node.copy()
+			stat1['title']="statement 1"
+			stat1['child']=[]
+			seeker(chain, i+5, stat1)
+			iff['child'].append(stat1)
+			fun['child'].append(iff)
+			
+			x=0
+			for x in range(i,len(chain)):
+				if chain[x][1]=='}':
+					break
+			i=x
+		i+=1
+		#print (json.dumps(root, indent=2, default=str))
+def funHandler(chain,i, current):
+	print("Processing function")
+	fun = current['child']
+	fun["title"]=chain[i+1][1]
+	fun["type"]=chain[i][1]
+	#handles funciton inputs here later
+	for x in range(i,len(chain)):
+		if chain[x][1]=='{':
+			#we now enter the function body
+			fun['child']=[]
+			seeker(chain, x, fun)
+			break
+		
+	
+
+with open(source_file, 'r') as infile, open(ast_file, 'w') as outfile:
+    source = infile.read().replace('(',' ( ').replace(')',' ) ').replace(';',' ;').replace('()','( )').replace('=',' = ').strip().split()
+    #atomizing
+    s= source
+    print("Lexing...")
+    print(s)
+    chain = []
+    for i in range(0, len(source)):#the lexer
+
+    	if s[i] in types:
+    		print("T: "+s[i])
+    		chain.append(('t',s[i]))
+    		continue
+    	
+    	if s[i] in flags:
+    		print("F: "+s[i])
+    		chain.append(('f',s[i]))
+    		continue
+    	if s[i] in signals:
+    		print("S: "+s[i])
+    		chain.append(('s',s[i]))
+    		continue
+    	if s[i] in commands:
+    		print("C: "+s[i])
+    		chain.append(('c',s[i]))
+    		continue
+    	if re.search(literal,s[i]):
+    		print("L: "+s[i])
+    		chain.append(('l',s[i]))
+    		continue
+    	if re.search(identifier,s[i]):
+    		print("I: "+s[i])
+    		chain.append(('i',s[i]))
+    		continue
+    	
+    	
+    print(chain)#print the token chain
+    c=chain
+    #the parser
+    print("Parsing...")
+    current = root
+    for i in range(0,len(chain)):
+    	if c[i][0]=='t' and ("(" in c[i+2][1]):#this is a function
+    		fun =Node.copy()
+    		current['child']=fun
+    		funHandler(chain,i,current)
+    		if "main" in c[i+1][1]:
+    			break
+    print("All done :3")
+    #print(root)
+    print (json.dumps(root, indent=2, default=str))
+    outfile.write(json.dumps(root, indent=2, default=str))
+    		
+    		
+    	
+    	
+    	
+    	
+    	
+    	
+    	

@@ -1,0 +1,81 @@
+{
+  "title": "_start",
+  "child": {
+    "title": "main",
+    "type": "int",
+    "child": [
+      {
+        "title": "assignment block",
+        "variable": "a",
+        "child": {
+          "title": "const num.",
+          "value": "32"
+        }
+      },
+      {
+        "title": "assignment block",
+        "variable": "b",
+        "child": {
+          "title": "const num.",
+          "value": "69"
+        }
+      },
+      {
+        "title": "assignment block",
+        "variable": "c",
+        "child": {
+          "title": "const num.",
+          "value": "0"
+        }
+      },
+      {
+        "title": "if block",
+        "child": [
+          {
+            "title": "",
+            "variable1": "a",
+            "variable2": "b",
+            "operation": "<"
+          },
+          {
+            "title": "statement 1",
+            "child": [
+              {
+                "title": "assignment block",
+                "variable": "c",
+                "child": {
+                  "title": "const num.",
+                  "value": "1"
+                }
+              },
+              {
+                "title": "if block",
+                "child": [
+                  {
+                    "title": "",
+                    "variable1": "a",
+                    "variable2": "c",
+                    "operation": ">"
+                  },
+                  {
+                    "title": "statement 1",
+                    "child": [
+                      {
+                        "title": "assignment block",
+                        "variable": "b",
+                        "child": {
+                          "title": "const num.",
+                          "value": "20"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
