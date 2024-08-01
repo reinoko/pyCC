@@ -5,28 +5,34 @@
     "type": "int",
     "child": [
       {
-        "title": "assignment block",
+        "title": "new assignment block",
         "variable": "a",
-        "child": {
-          "title": "const num.",
-          "value": "32"
-        }
+        "child": [
+          {
+            "title": "const num.",
+            "value": "32"
+          }
+        ]
       },
       {
-        "title": "assignment block",
+        "title": "new assignment block",
         "variable": "b",
-        "child": {
-          "title": "const num.",
-          "value": "69"
-        }
+        "child": [
+          {
+            "title": "const num.",
+            "value": "69"
+          }
+        ]
       },
       {
-        "title": "assignment block",
+        "title": "new assignment block",
         "variable": "c",
-        "child": {
-          "title": "const num.",
-          "value": "0"
-        }
+        "child": [
+          {
+            "title": "const num.",
+            "value": "0"
+          }
+        ]
       },
       {
         "title": "if block",
@@ -43,32 +49,10 @@
               {
                 "title": "assignment block",
                 "variable": "c",
-                "child": {
-                  "title": "const num.",
-                  "value": "1"
-                }
-              },
-              {
-                "title": "if block",
                 "child": [
                   {
-                    "title": "",
-                    "variable1": "a",
-                    "variable2": "c",
-                    "operation": ">"
-                  },
-                  {
-                    "title": "statement 1",
-                    "child": [
-                      {
-                        "title": "assignment block",
-                        "variable": "b",
-                        "child": {
-                          "title": "const num.",
-                          "value": "20"
-                        }
-                      }
-                    ]
+                    "title": "const num.",
+                    "value": "1"
                   }
                 ]
               }

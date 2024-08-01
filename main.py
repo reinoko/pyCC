@@ -35,14 +35,22 @@ def seeker(chain, i, fun):
 			fun['child'].append(ret)
 			break
 		if chain[i][1]=='=':
-			print("Found assignment")
 			ass = Node.copy()
-			ass['title']="assignment block"
+			if chain[i-2][1]=="int":
+				print(">it's new")
+				ass['title']="new assignment block"
+			else:
+				print(">it's old")
+				ass['title']="assignment block"
+			print("Found assignment")
+			
+			
 			ass['variable']=chain[i-1][1]
 			const = Node.copy()
 			const['title']="const num."
 			const['value']=chain[i+1][1]
-			ass['child']=const
+			ass['child']=[]
+			ass['child'].append(const)
 			fun['child'].append(ass)
 			i+=2
 		if chain[i][1]=='if':
