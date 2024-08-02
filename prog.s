@@ -1,20 +1,19 @@
-	.file	"prog.c"
-	.text
-	.globl	main
-	.type	main, @function
-main:
-.LFB0:
-	pushq	%rbp
-	movq	%rsp, %rbp
-	movl	$32, -12(%rbp)
-	movl	$69, -8(%rbp)
-	movl	$0, -4(%rbp)
-	movl	-12(%rbp), %eax
-	cmpl	-8(%rbp), %eax
-	jge	.L2
-	movl	$1, -4(%rbp)
-.L2:
-	movl	$3, %eax
-	popq	%rbp
-	ret
+default rel
+global main: function
 
+SECTION .text   align=1 exec
+main:
+        push	rbp
+        mov	rbp, rsp
+        mov     dword [rbp-0H], 32
+        mov     dword [rbp-4H], 69
+        mov     dword [rbp-8H], 0
+                
+	mov     eax, dword [rbp-0H]
+        cmp     eax, dword [rbp-4H]
+        jge     ?_001
+        mov     dword [rbp-8H], 1
+?_001:
+        mov     eax, 2
+	pop     rbp
+	ret 

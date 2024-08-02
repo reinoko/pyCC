@@ -1,5 +1,6 @@
 import sys, os, re
 import json
+import pdb
 
 source_file = sys.argv[1]
 ast_file = os.path.splitext(source_file)[0] + ".json"
@@ -20,9 +21,18 @@ root['title']="_start"
 def seeker(chain, i, fun):
 	print("Processing body")
 	x=0
+	open_count=0
+	#pdb.set_trace()
 	for x in range(i+1, len(chain)):
-		if chain[x][1]=='}':
+		if chain[x][1]=='{':
+			open_count+=1
+			continue
+		if chain[x][1]=='}' and open_count>0:
+			open_count-=1
+		elif chain[x][1]=='}' and open_count==0:
+			print("found true end of fun.")
 			break
+			#pdb.set_trace()
 	while i<x:
 		if chain[i][1]=='return':
 			print("Found return")
@@ -31,7 +41,8 @@ def seeker(chain, i, fun):
 			const = Node.copy()
 			const['title']="const num."
 			const['value']=chain[i+1][1]
-			ret['child']=const
+			ret['child']=[]
+			ret['child'].append(const)
 			fun['child'].append(ret)
 			break
 		if chain[i][1]=='=':
@@ -66,15 +77,17 @@ def seeker(chain, i, fun):
 			stat1 = Node.copy()
 			stat1['title']="statement 1"
 			stat1['child']=[]
-			seeker(chain, i+5, stat1)
+			#pdb.set_trace()
+			seeker(chain, i+6, stat1)
 			iff['child'].append(stat1)
 			fun['child'].append(iff)
 			
-			x=0
-			for x in range(i,len(chain)):
-				if chain[x][1]=='}':
+			y=0
+			for y in range(i,len(chain)):
+				if chain[y][1]=='}':
 					break
-			i=x
+			#pdb.set_trace()
+			i=y
 		i+=1
 		#print (json.dumps(root, indent=2, default=str))
 def funHandler(chain,i, current):

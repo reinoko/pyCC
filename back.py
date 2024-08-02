@@ -79,6 +79,13 @@ def const_assignment(i,parent):
 		i['code']="""mov     dword [rbp-{0}H], {1}
 """.format(scope_crawl(i,'c'),i['child'][0]['value'])
 	#TODO handle when reassignment
+	elif i['title']=="return block":
+		print("adding ret code")
+		i['code']="""mov     eax, {0}
+	pop     rbp
+	ret 
+""".format(i['child'][0]['value'])
+		
 
 def child_handle(chunk,parent):
 	if(chunk['title'].startswith("statement")):#skip this, dont drill into statements, they will be passed by their corresponding function, probably stop this from being called at all...
@@ -94,6 +101,8 @@ def child_handle(chunk,parent):
 				print("found if")
 				#chunk['parent']=parent
 				if_handle(chunk, chunk)
+			elif(chunk['title']=='return block'):
+				print("found return")
 			
 		elif(i=='child'):
 			print("contains child")
@@ -114,8 +123,8 @@ def child_handle(chunk,parent):
 def process(chunk):
 	#print(chunk)
 	chunk['code']="""main:
-        push rbp
-        mov rbp, rsp
+        push	rbp
+        mov	rbp, rsp
 """
 	chunk['scope']={}#will contain a map of var names to stack offset
 	chunk['parent']=None
@@ -158,6 +167,9 @@ def graphscrape(chunk):
 			graphscrape(i['child'])
 graphscrape(data['child']['child'])
 print(code)
+f2 = open("prog.s", "w")
+f2.write(code)
+f2.close()
 #print(json.dumps(data, indent=2, default=str))
 
 # Closing file
