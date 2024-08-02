@@ -14,6 +14,6 @@ main:
         jge     ?_001
         mov     dword [rbp-8H], 1
 ?_001:
-        mov     eax, 2
+        mov     eax, dword [rbp-8H]
 	pop     rbp
-	ret 
+	ret

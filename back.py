@@ -85,39 +85,48 @@ def const_assignment(i,parent):
 	pop     rbp
 	ret 
 """.format(i['child'][0]['value'])
-		
 
-def child_handle(chunk,parent):
+def ret_handle(chunk):
+	#pdb.set_trace()
+	if(chunk['child'][0]['title']=='const num.'):
+		const_assignment(chunk,None)
+	elif(chunk['child'][0]['title']=='just var'):
+		print("adding ret code for var")
+		chunk['code']="""mov     eax, dword [rbp-{0}H]
+	pop     rbp
+	ret""".format(scope_crawl(chunk,'c'))
+
+def child_handle(chunk,parent):#this should only be called when scope opens up, not for assignments etc..
 	if(chunk['title'].startswith("statement")):#skip this, dont drill into statements, they will be passed by their corresponding function, probably stop this from being called at all...
 		print("SKIP WHEN DOES THIS GAME GET GOOD")
 		return
 	for i in chunk:
-		ass=False;
 		if(i=='title'):
 			if(chunk['title']=='assignment block' or chunk['title']=='new assignment block'):
 				print("found assignment")
-				ass=True;
+				const_assignment(chunk, chunk)
 			elif(chunk['title']=='if block'):
 				print("found if")
 				#chunk['parent']=parent
 				if_handle(chunk, chunk)
 			elif(chunk['title']=='return block'):
+				ret_handle(chunk);
 				print("found return")
 			
-		elif(i=='child'):
-			print("contains child")
-			#chunk['parent']=parent #the parents parent
-			if(chunk['child'][0]['title']=="const num."):
-				print(">It is a const. assignment")
-				const_assignment(chunk, chunk)
-			#print(i['child'])
-			#for x in i['child']:
-			#	print(x)
-			#	child_handle(x)
-			#pdb.set_trace()
-			for x in chunk['child']:
-				x['parent']=chunk
-				child_handle(x,0xDEADBEEF)
+#		elif(i=='child'):
+#			print("contains child")
+#			#chunk['parent']=parent #the parents parent
+#			if(chunk['child'][0]['title']=="const num."):
+#				print(">It is a const. assignment")
+#				const_assignment(chunk, chunk)
+#			#print(i['child'])
+#			#for x in i['child']:
+#			#	print(x)
+#			#	child_handle(x)
+#			#pdb.set_trace()
+#			for x in chunk['child']:
+#				x['parent']=chunk
+#				child_handle(x,0xDEADBEEF)
 			#TODO, this ^^^ SCOPE WILL BE WRONG WHEN NESTED
 			#this is anything that isnt caught by the other stuff
 def process(chunk):

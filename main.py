@@ -38,9 +38,15 @@ def seeker(chain, i, fun):
 			print("Found return")
 			ret = Node.copy()
 			ret['title']="return block"
+			#pdb.set_trace()
+			
 			const = Node.copy()
-			const['title']="const num."
-			const['value']=chain[i+1][1]
+			if chain[i+1][0]=='l':
+				const['title']="const num."
+				const['value']=chain[i+1][1]
+			elif chain[i+1][0]=='i':
+				const['title']="just var"
+				const['value']=chain[i+1][1]
 			ret['child']=[]
 			ret['child'].append(const)
 			fun['child'].append(ret)

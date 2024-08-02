@@ -5,6 +5,6 @@ int main() {
     if(a < b){
     	c = 1;
     }
-    return 2;
+    return c;
 }
 
