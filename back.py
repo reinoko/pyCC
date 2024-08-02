@@ -10,9 +10,16 @@ data = json.load(f)
 code=""
 branch_count=0
 # Iterating through the json
-# list
+def graphclean(chunk):
+	for i in chunk:
+		#print(i)
+		if('parent' in i):
+			i['parent']=None
+		if('child' in i):
+			graphclean(i['child'])
+
 def scope_crawl(i,var):
-	print("crawling :3")
+	#print("crawling :3")
 	#pdb.set_trace()
 	#print(i['scope'])
 	if('scope' in i):
@@ -25,11 +32,11 @@ def scope_crawl(i,var):
 		return scope_crawl(i['parent'],var)
 
 def if_handle(i, parent):#can't i get the parent from parent, why am i passing this in still...?
-	print(i)
+	#print(i)
 	if(len(i['child'])==2):
 		print("No else")
 		if(i['child'][0]['operation']=='<'):
-			print(data)
+			#print(data)
 			print("less block")
 			#pdb.set_trace()
 			print(str(scope_crawl(i,'a')))
@@ -38,14 +45,21 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			i['child'][0]['code']="""
 	mov     eax, dword [rbp-{0}H]
         cmp     eax, dword [rbp-{1}H]
-        jge     ?_00{2}""".format(scope_crawl(i,'a'),scope_crawl(i,'b'),branch_count)
-		#pdb.set_trace()
-		#THIS IS WHERE WE LAST WERE
+        jge     ?_00{2}
+""".format(scope_crawl(i,'a'),scope_crawl(i,'b'),branch_count)#todo fix this
 		print("what happens after here?")
 		i['child'][1]['scope']={}
+		i['child'][1]['parent']=i
+		#pdb.set_trace()
 		for x in i['child'][1]['child']:
 			x['parent']=i['child'][1]
+			#pdb.set_trace()
+			x['code']=''
 			child_handle(x,parent)
+		#pdb.set_trace()
+		print("WHAT THE HALLLLL")
+		i['child'][1]['child'][0]['code']+="""?_00{}:
+""".format(branch_count)
 
 def const_assignment(i,parent):
 	print("handling the const ass")
@@ -61,9 +75,15 @@ def const_assignment(i,parent):
 """.format(i['parent']['scope'][i['variable']],i['child'][0]['value'])
 	elif i['title']=="assignment block":
 		print("TODO, add the code here :3")
+		#pdb.set_trace()
+		i['code']="""mov     dword [rbp-{0}H], {1}
+""".format(scope_crawl(i,'c'),i['child'][0]['value'])
 	#TODO handle when reassignment
 
 def child_handle(chunk,parent):
+	if(chunk['title'].startswith("statement")):#skip this, dont drill into statements, they will be passed by their corresponding function, probably stop this from being called at all...
+		print("SKIP WHEN DOES THIS GAME GET GOOD")
+		return
 	for i in chunk:
 		ass=False;
 		if(i=='title'):
@@ -74,6 +94,7 @@ def child_handle(chunk,parent):
 				print("found if")
 				#chunk['parent']=parent
 				if_handle(chunk, chunk)
+			
 		elif(i=='child'):
 			print("contains child")
 			#chunk['parent']=parent #the parents parent
@@ -84,8 +105,10 @@ def child_handle(chunk,parent):
 			#for x in i['child']:
 			#	print(x)
 			#	child_handle(x)
-			
-			child_handle(chunk['child'],0xDEADBEEF)
+			#pdb.set_trace()
+			for x in chunk['child']:
+				x['parent']=chunk
+				child_handle(x,0xDEADBEEF)
 			#TODO, this ^^^ SCOPE WILL BE WRONG WHEN NESTED
 			#this is anything that isnt caught by the other stuff
 def process(chunk):
@@ -103,7 +126,7 @@ def process(chunk):
 			#print(chunk)
 			#pdb.set_trace()
 			for x in chunk['child']:
-				x['parent']=chunk
+				x['parent']=chunk#correct
 				x['code']=""
 				child_handle(x,chunk)
 			break# TODO implement other functions
@@ -115,13 +138,7 @@ print("x86_64/amd64")
 process(data['child'])
 print("Generated code, here's the new graph:")
 #print(data)
-def graphclean(chunk):
-	for i in chunk:
-		#print(i)
-		if('parent' in i):
-			i['parent']=None
-		if('child' in i):
-			graphclean(i['child'])
+
 graphclean(data['child']['child']) #fixes circular references for printing the json
 
 code+="""default rel
