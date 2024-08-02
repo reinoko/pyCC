@@ -6,13 +6,15 @@ source_file = sys.argv[1]
 ast_file = os.path.splitext(source_file)[0] + ".json"
 
 #find type, then function name, then make tree node for curly
-types = ('int')
+types = ('int','char')
 flags = ('(',')','if','else','=','<')#rename to operators...
 signals = ('{','}',';')
 commands = ('return')
 identifier = '[a-zA-Z]*' #regex match this...
 literal = '[0-9]+'
-
+ext_functions = ('printf')
+strings = '"[^"]*"'
+char = """'[^']*"""""
 Node =	{
   "title": ""
 }
@@ -42,7 +44,7 @@ def seeker(chain, i, fun):
 			
 			const = Node.copy()
 			if chain[i+1][0]=='l':
-				const['title']="const num."
+				const['title']="const"
 				const['value']=chain[i+1][1]
 			elif chain[i+1][0]=='i':
 				const['title']="just var"
@@ -51,20 +53,32 @@ def seeker(chain, i, fun):
 			ret['child'].append(const)
 			fun['child'].append(ret)
 			break
+		
 		if chain[i][1]=='=':
 			ass = Node.copy()
-			if chain[i-2][1]=="int":
+			arr=False
+			#pdb.set_trace()
+			if chain[i-1][1][-1]==']':
+				#pdb.set_trace()
+				print("array var detected")
+				arr=True
+				i-=1
+			if chain[i-2][1]=="int" or chain[i-2][1]=="char":
 				print(">it's new")
 				ass['title']="new assignment block"
+				ass['type']=chain[i-2][1]
 			else:
 				print(">it's old")
 				ass['title']="assignment block"
 			print("Found assignment")
-			
-			
+			#
+			#pdb.set_trace()
 			ass['variable']=chain[i-1][1]
 			const = Node.copy()
-			const['title']="const num."
+			const['title']="const"
+			if arr:
+				i+=1
+				ass['array']=True
 			const['value']=chain[i+1][1]
 			ass['child']=[]
 			ass['child'].append(const)
@@ -112,14 +126,13 @@ def funHandler(chain,i, current):
 	
 
 with open(source_file, 'r') as infile, open(ast_file, 'w') as outfile:
-    source = infile.read().replace('(',' ( ').replace(')',' ) ').replace(';',' ;').replace('()','( )').replace('=',' = ').strip().split()
+    source = infile.read().replace('(',' ( ').replace(')',' ) ').replace(';',' ;').replace('()','( )').replace('=',' = ').replace('[',' [').replace(']','] ').strip().split()
     #atomizing
     s= source
     print("Lexing...")
     print(s)
     chain = []
     for i in range(0, len(source)):#the lexer
-
     	if s[i] in types:
     		print("T: "+s[i])
     		chain.append(('t',s[i]))
@@ -141,9 +154,23 @@ with open(source_file, 'r') as infile, open(ast_file, 'w') as outfile:
     		print("L: "+s[i])
     		chain.append(('l',s[i]))
     		continue
+    	if re.search(char, s[i]):
+    		print("char or some shit")
+    		print(s[i])
+    		chain.append(('t',s[i]))
+    		continue
+    	if re.search(strings, s[i]):
+    		print("strings or some shit")
+    		print(s[i])
+    		chain.append(('f',s[i]))
+    		continue
     	if re.search(identifier,s[i]):
-    		print("I: "+s[i])
-    		chain.append(('i',s[i]))
+    		if s[i] in ext_functions:
+    			print("E: "+s[i])
+    			chain.append(('e',s[i]))
+    		else:
+    			print("I: "+s[i])
+    			chain.append(('i',s[i]))
     		continue
     	
     	

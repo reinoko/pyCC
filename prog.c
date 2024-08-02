@@ -1,10 +1,11 @@
+#include <stdio.h>
+
 int main() {
-    int a = 32;
-    int b = 69;
-    int c = 0;
-    if(a < b){
-    	c = 1;
-    }
-    return c;
+    int a = 25;
+    char mii[] = "wao\n";
+    mii[0]='m';
+    printf(mii);
+    
+    return 69;
 }
 

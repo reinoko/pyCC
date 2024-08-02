@@ -6,57 +6,35 @@
     "child": [
       {
         "title": "new assignment block",
+        "type": "int",
         "variable": "a",
         "child": [
           {
-            "title": "const num.",
-            "value": "32"
+            "title": "const",
+            "value": "25"
           }
         ]
       },
       {
         "title": "new assignment block",
-        "variable": "b",
+        "type": "char",
+        "variable": "mii",
+        "array": true,
         "child": [
           {
-            "title": "const num.",
-            "value": "69"
+            "title": "const",
+            "value": "\"wao\\n\""
           }
         ]
       },
       {
-        "title": "new assignment block",
-        "variable": "c",
+        "title": "assignment block",
+        "variable": "mii",
+        "array": true,
         "child": [
           {
-            "title": "const num.",
-            "value": "0"
-          }
-        ]
-      },
-      {
-        "title": "if block",
-        "child": [
-          {
-            "title": "",
-            "variable1": "a",
-            "variable2": "b",
-            "operation": "<"
-          },
-          {
-            "title": "statement 1",
-            "child": [
-              {
-                "title": "assignment block",
-                "variable": "c",
-                "child": [
-                  {
-                    "title": "const num.",
-                    "value": "1"
-                  }
-                ]
-              }
-            ]
+            "title": "const",
+            "value": "'m'"
           }
         ]
       },
@@ -64,8 +42,8 @@
         "title": "return block",
         "child": [
           {
-            "title": "just var",
-            "value": "c"
+            "title": "const",
+            "value": "69"
           }
         ]
       }

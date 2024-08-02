@@ -39,14 +39,15 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			#print(data)
 			print("less block")
 			#pdb.set_trace()
-			print(str(scope_crawl(i,'a')))
 			global branch_count
 			branch_count+=1
+			i['child'][0]['branch']=branch_count
+			
 			i['child'][0]['code']="""
 	mov     eax, dword [rbp-{0}H]
         cmp     eax, dword [rbp-{1}H]
         jge     ?_00{2}
-""".format(scope_crawl(i,'a'),scope_crawl(i,'b'),branch_count)#todo fix this
+""".format(scope_crawl(i,i['child'][0]['variable1']),scope_crawl(i,i['child'][0]['variable2']),i['child'][0]['branch'])#todo fix this
 		print("what happens after here?")
 		i['child'][1]['scope']={}
 		i['child'][1]['parent']=i
@@ -57,9 +58,9 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			x['code']=''
 			child_handle(x,parent)
 		#pdb.set_trace()
-		print("WHAT THE HALLLLL")
+		#print("WHAT THE HALLLLL")
 		i['child'][1]['child'][0]['code']+="""?_00{}:
-""".format(branch_count)
+""".format(i['child'][0]['branch'])
 
 def const_assignment(i,parent):
 	print("handling the const ass")
@@ -77,7 +78,7 @@ def const_assignment(i,parent):
 		print("TODO, add the code here :3")
 		#pdb.set_trace()
 		i['code']="""mov     dword [rbp-{0}H], {1}
-""".format(scope_crawl(i,'c'),i['child'][0]['value'])
+""".format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 	#TODO handle when reassignment
 	elif i['title']=="return block":
 		print("adding ret code")
@@ -87,8 +88,8 @@ def const_assignment(i,parent):
 """.format(i['child'][0]['value'])
 
 def ret_handle(chunk):
-	#pdb.set_trace()
-	if(chunk['child'][0]['title']=='const num.'):
+	pdb.set_trace()
+	if(chunk['child'][0]['title']=='const'):
 		const_assignment(chunk,None)
 	elif(chunk['child'][0]['title']=='just var'):
 		print("adding ret code for var")
