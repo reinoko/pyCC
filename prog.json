@@ -17,25 +17,134 @@
       },
       {
         "title": "new assignment block",
+        "type": "int",
+        "variable": "b",
+        "child": [
+          {
+            "title": "const",
+            "value": "69"
+          }
+        ]
+      },
+      {
+        "title": "new assignment block",
         "type": "char",
         "variable": "mii",
         "array": true,
         "child": [
           {
             "title": "const",
-            "value": "\"wao\\n\""
+            "value": "\"wao\""
           }
         ]
       },
       {
-        "title": "assignment block",
-        "variable": "mii",
-        "array": true,
+        "title": "if block",
         "child": [
           {
-            "title": "const",
-            "value": "'m'"
+            "title": "",
+            "variable1": "a",
+            "variable2": "b",
+            "operation": "<"
+          },
+          {
+            "title": "statement 1",
+            "child": [
+              {
+                "title": "new assignment block",
+                "type": "int",
+                "variable": "c",
+                "child": [
+                  {
+                    "title": "const",
+                    "value": "60"
+                  }
+                ]
+              },
+              {
+                "title": "if block",
+                "child": [
+                  {
+                    "title": "",
+                    "variable1": "b",
+                    "variable2": "c",
+                    "operation": "<"
+                  },
+                  {
+                    "title": "statement 1",
+                    "child": [
+                      {
+                        "title": "extern block",
+                        "fun": "printf",
+                        "param": [
+                          "mii"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "if block",
+                "child": [
+                  {
+                    "title": "",
+                    "variable1": "a",
+                    "variable2": "c",
+                    "operation": "<"
+                  },
+                  {
+                    "title": "statement 1",
+                    "child": [
+                      {
+                        "title": "assignment block",
+                        "variable": "mii",
+                        "array_pos": 0,
+                        "child": [
+                          {
+                            "title": "const",
+                            "value": "'m'"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "extern block",
+                        "fun": "printf",
+                        "param": [
+                          "mii"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "extern block",
+                "fun": "printf",
+                "param": [
+                  "mii"
+                ]
+              },
+              {
+                "title": "assignment block",
+                "variable": "mii",
+                "array_pos": 0,
+                "child": [
+                  {
+                    "title": "const",
+                    "value": "'h'"
+                  }
+                ]
+              }
+            ]
           }
+        ]
+      },
+      {
+        "title": "extern block",
+        "fun": "printf",
+        "param": [
+          "mii"
         ]
       },
       {

@@ -36,6 +36,8 @@ def seeker(chain, i, fun):
 			break
 			#pdb.set_trace()
 	while i<x:
+		
+			
 		if chain[i][1]=='return':
 			print("Found return")
 			ret = Node.copy()
@@ -53,10 +55,19 @@ def seeker(chain, i, fun):
 			ret['child'].append(const)
 			fun['child'].append(ret)
 			break
-		
+		if chain[i][1]=='printf':
+			ret = Node.copy()
+			ret['title']="extern block"
+			ret['fun']="printf"
+			ret['param']=[]
+			#pdb.set_trace()
+			ret['param'].append(chain[i+2][1])
+			fun['child'].append(ret)
+			
 		if chain[i][1]=='=':
 			ass = Node.copy()
 			arr=False
+			new=False
 			#pdb.set_trace()
 			if chain[i-1][1][-1]==']':
 				#pdb.set_trace()
@@ -65,6 +76,7 @@ def seeker(chain, i, fun):
 				i-=1
 			if chain[i-2][1]=="int" or chain[i-2][1]=="char":
 				print(">it's new")
+				new=True
 				ass['title']="new assignment block"
 				ass['type']=chain[i-2][1]
 			else:
@@ -76,9 +88,13 @@ def seeker(chain, i, fun):
 			ass['variable']=chain[i-1][1]
 			const = Node.copy()
 			const['title']="const"
-			if arr:
+			if arr and new:
 				i+=1
 				ass['array']=True
+			elif arr:
+				i+=1
+				#pdb.set_trace()
+				ass['array_pos']=int(chain[i-1][1][1:-1])
 			const['value']=chain[i+1][1]
 			ass['child']=[]
 			ass['child'].append(const)
@@ -103,8 +119,13 @@ def seeker(chain, i, fun):
 			fun['child'].append(iff)
 			
 			y=0
+			open_b=0
 			for y in range(i,len(chain)):
+				if chain[y][1]=='{':
+					open_b+=1
 				if chain[y][1]=='}':
+					open_b-=1
+				if chain[y][1]=='}' and open_b==0:
 					break
 			#pdb.set_trace()
 			i=y

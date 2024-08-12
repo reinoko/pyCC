@@ -1,8 +1,10 @@
 import json
 import pdb
-
+import sys
 # Opening JSON file
-f = open('prog.json')
+source_file = sys.argv[1]
+f = open(source_file)
+
 
 # returns JSON object as 
 # a dictionary
@@ -30,7 +32,13 @@ def scope_crawl(i,var):
 	if('parent' in i):
 		#print("Deeper omori!")
 		return scope_crawl(i['parent'],var)
-
+def extern_handle(i):
+	#pdb.set_trace()
+	i['code']="""lea     rdi, [rbp-{0}H]
+        mov     eax, 0
+        call    {1}
+""".format(scope_crawl(i,i['param'][0]),i['fun'])
+	
 def if_handle(i, parent):#can't i get the parent from parent, why am i passing this in still...?
 	#print(i)
 	if(len(i['child'])==2):
@@ -44,57 +52,85 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			i['child'][0]['branch']=branch_count
 			
 			i['child'][0]['code']="""
-	mov     eax, dword [rbp-{0}H]
+        mov     eax, dword [rbp-{0}H]
         cmp     eax, dword [rbp-{1}H]
         jge     ?_00{2}
 """.format(scope_crawl(i,i['child'][0]['variable1']),scope_crawl(i,i['child'][0]['variable2']),i['child'][0]['branch'])#todo fix this
 		print("what happens after here?")
 		i['child'][1]['scope']={}
+		#pdb.set_trace()
+		i['child'][1]['scope']['BASE']=i['parent']['scope']['BASE']#TODO THIS WILL LIKELY NOT WORK WHEN DRILLING DOWN?? We want to inherit the current stack position
 		i['child'][1]['parent']=i
 		#pdb.set_trace()
 		for x in i['child'][1]['child']:
 			x['parent']=i['child'][1]
 			#pdb.set_trace()
 			x['code']=''
+			#x['ecode']=''
 			child_handle(x,parent)
 		#pdb.set_trace()
 		#print("WHAT THE HALLLLL")
-		i['child'][1]['child'][0]['code']+="""?_00{}:
+		i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""?_00{}:
 """.format(i['child'][0]['branch'])
+		#i['ecode']="""
+#?_00{}:
+#""".format(i['child'][0]['branch'])
 
 def const_assignment(i,parent):
 	print("handling the const ass")
 	if i['title']=="new assignment block":
 		print("adding to scope list")#we know ass blocks dont have their own scope, it is the containing function/braces
 		#the parents parent
-		i['parent']['scope'][i['variable']]=len(i['parent']['scope'])*4
+		if('array' in i):
+			print("array found")
+			i['parent']['scope'][i['variable']]=i['parent']['scope']['BASE']
+			i['parent']['scope']['BASE']+=len(i['child'][0]['value'])
+			#pdb.set_trace()
+			
+			table = []
+			for item in i['child'][0]['value'][1:-1]:
+				table.append(item.encode('utf-8').hex())
+			print(table)
+			table.reverse()
+			final=''.join(table)
+			i['code']="""mov     dword [rbp-{0}H], {1}
+        mov     byte [rbp-{2}H], 0
+""".format(scope_crawl(i,i['variable']),final+"H",abs(scope_crawl(i,i['variable'])-len(i['child'][0]['value'])))
+		else:
+			i['parent']['scope'][i['variable']]=i['parent']['scope']['BASE']
+			i['parent']['scope']['BASE']+=4
+		#pdb.set_trace()
 		#scope.append({"a":69})
 	#chunk['scope'].append({"a":0})
 	#todo we need to know when the assignment is new or shares a higher scope
 	#print(i)
-		i['code']="""mov     dword [rbp-{0}H], {1}
+			i['code']="""mov     dword [rbp-{0}H], {1}
 """.format(i['parent']['scope'][i['variable']],i['child'][0]['value'])
 	elif i['title']=="assignment block":
 		print("TODO, add the code here :3")
 		#pdb.set_trace()
-		i['code']="""mov     dword [rbp-{0}H], {1}
+		if len(i['child'][0]['value'])==(1+2):#account for the stupid quotes
+			i['code']="""mov     byte [rbp-{0}H], {1}
+""".format(scope_crawl(i,i['variable']),i['child'][0]['value'])
+		else:
+			i['code']="""mov     dword [rbp-{0}H], {1}
 """.format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 	#TODO handle when reassignment
 	elif i['title']=="return block":
 		print("adding ret code")
 		i['code']="""mov     eax, {0}
-	pop     rbp
+	leave
 	ret 
 """.format(i['child'][0]['value'])
 
 def ret_handle(chunk):
-	pdb.set_trace()
+	#pdb.set_trace()
 	if(chunk['child'][0]['title']=='const'):
 		const_assignment(chunk,None)
 	elif(chunk['child'][0]['title']=='just var'):
 		print("adding ret code for var")
 		chunk['code']="""mov     eax, dword [rbp-{0}H]
-	pop     rbp
+	leave
 	ret""".format(scope_crawl(chunk,'c'))
 
 def child_handle(chunk,parent):#this should only be called when scope opens up, not for assignments etc..
@@ -109,7 +145,10 @@ def child_handle(chunk,parent):#this should only be called when scope opens up, 
 			elif(chunk['title']=='if block'):
 				print("found if")
 				#chunk['parent']=parent
+				#pdb.set_trace()
 				if_handle(chunk, chunk)
+			elif(chunk['title']=='extern block'):
+				extern_handle(chunk)
 			elif(chunk['title']=='return block'):
 				ret_handle(chunk);
 				print("found return")
@@ -135,8 +174,10 @@ def process(chunk):
 	chunk['code']="""main:
         push	rbp
         mov	rbp, rsp
+        sub     rsp, 64
 """
 	chunk['scope']={}#will contain a map of var names to stack offset
+	chunk['scope']['BASE']=0
 	chunk['parent']=None
 	for i in chunk:
 		#print(i)
@@ -147,6 +188,7 @@ def process(chunk):
 			for x in chunk['child']:
 				x['parent']=chunk#correct
 				x['code']=""
+				#x['ecode']=""
 				child_handle(x,chunk)
 			break# TODO implement other functions
 			#process(chunk[i])
@@ -164,6 +206,7 @@ code+="""default rel
 global main: function
 
 SECTION .text   align=1 exec
+extern printf
 """
 code+=data['child']['code']
 def graphscrape(chunk):
