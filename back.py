@@ -106,17 +106,31 @@ def const_assignment(i,parent):
 	#print(i)
 			i['code']="""mov     dword [rbp-{0}H], {1}
 """.format(i['parent']['scope'][i['variable']],i['child'][0]['value'])
-	elif i['title']=="assignment block":
+
+
+	elif i['title']=="assignment block":#Let's only support addition assignment for existing vars
 		print("TODO, add the code here :3")
-		#pdb.set_trace()
-		if len(i['child'][0]['value'])==(1+2):#account for the stupid quotes
-			i['code']="""mov     byte [rbp-{0}H], {1}
-""".format(scope_crawl(i,i['variable']),i['child'][0]['value'])
+		
+		if i['child'][0]['title']=="addition":#docs, i dont think there is a higher level way of dealing with this on x86. Adding a const value to a value in memory is a completely diff operation to just an assignment of a value. Is there a higher level way of splitting handing const value vs just var?
+			print("Handling addition")
+			#todo fix the code, when adding to the same var it is useless to mov the value to the same slot.
+			#we are assuming we are only ever handling adding vars to numbers, nothing else atm
+			
+			i['code']="""mov     eax, dword [rbp-{0}H]
+        add     eax, {1}
+        mov     dword [rbp-{2}H], eax			
+""".format(scope_crawl(i,i['child'][0]['child'][0]['value']),i['child'][0]['child'][1]['value'], scope_crawl(i,i['variable']))
+			#pdb.set_trace()
 		else:
-			i['code']="""mov     dword [rbp-{0}H], {1}
+		
+			if len(i['child'][0]['value'])==(1+2):#account for the stupid quotes
+				i['code']="""mov     byte [rbp-{0}H], {1}
+""".format(scope_crawl(i,i['variable']),i['child'][0]['value'])
+			else:
+				i['code']="""mov     dword [rbp-{0}H], {1}
 """.format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 	#TODO handle when reassignment
-	elif i['title']=="return block":
+	elif i['title']=="return block":#Todo, there is probably a better spot for this
 		print("adding ret code")
 		i['code']="""mov     eax, {0}
 	leave

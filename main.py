@@ -69,12 +69,14 @@ def seeker(chain, i, fun):
 			arr=False
 			new=False
 			#pdb.set_trace()
-			if chain[i-1][1][-1]==']':
+			if chain[i-1][1][-1]==']':#is this a generic/sized array?
 				#pdb.set_trace()
-				print("array var detected")
+				print("array var detected")#todo, check if array index or not
 				arr=True
 				i-=1
-			if chain[i-2][1]=="int" or chain[i-2][1]=="char":
+				
+			
+			if chain[i-2][1]=="int" or chain[i-2][1]=="char":#new assignment?
 				print(">it's new")
 				new=True
 				ass['title']="new assignment block"
@@ -82,12 +84,14 @@ def seeker(chain, i, fun):
 			else:
 				print(">it's old")
 				ass['title']="assignment block"
+				
+			
+			
 			print("Found assignment")
 			#
 			#pdb.set_trace()
 			ass['variable']=chain[i-1][1]
-			const = Node.copy()
-			const['title']="const"
+			
 			if arr and new:
 				i+=1
 				ass['array']=True
@@ -95,9 +99,37 @@ def seeker(chain, i, fun):
 				i+=1
 				#pdb.set_trace()
 				ass['array_pos']=int(chain[i-1][1][1:-1])
-			const['value']=chain[i+1][1]
+			
 			ass['child']=[]
-			ass['child'].append(const)
+			const = Node.copy()
+			
+			
+			if chain[i+2][1]=="+":#is math?
+				print("addition found")
+				ops =(chain[i+1], chain[i+3])
+				res = []
+				const['title']="addition"
+				const['child']=[]
+				
+				#oc2 = Node.copy()
+				for b in ops:
+					oc1 = Node.copy()
+					if(b[0]=="l"):#integer
+						oc1["title"]="const"
+						oc1["value"]=b[1]
+					else:#var
+						oc1["title"]="just var"
+						oc1["value"]=b[1]
+					res.append(oc1)
+						
+				const['child'].append(res[0])
+				const['child'].append(res[1])
+				ass['child'].append(const)
+				#pdb.set_trace() 
+			else:
+				const['title']="const"
+				const['value']=chain[i+1][1]
+				ass['child'].append(const)
 			fun['child'].append(ass)
 			i+=2
 		if chain[i][1]=='if':
