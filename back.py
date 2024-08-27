@@ -71,7 +71,8 @@ def while_handle(i):
 		#x['ecode']=''
 		child_handle(x,x)
 	#put the branch flag
-	i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""?_00{0}:
+	i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
+?_00{0}:
         cmp     dword [rbp-{1}H], 0
         jnz     ?_00{2}
 """.format(i['child'][0]['branch_cmp'],scope_crawl(i,i['child'][0]['variable1']),i['child'][0]['branch_start'])
@@ -107,7 +108,8 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			child_handle(x,parent)
 		#pdb.set_trace()
 		#print("WHAT THE HALLLLL")
-		i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""?_00{}:
+		i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
+?_00{}:
 """.format(i['child'][0]['branch'])
 		#i['ecode']="""
 #?_00{}:
