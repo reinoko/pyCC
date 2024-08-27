@@ -61,7 +61,19 @@ def seeker(chain, i, fun):
 			ret['fun']="printf"
 			ret['param']=[]
 			#pdb.set_trace()
-			ret['param'].append(chain[i+2][1])
+			offset = 1
+			while True:
+				if chain[i+offset][1]==')':
+					break
+				offset+=1
+			
+			total = ""
+			for a in range(i+2, i+offset):
+				total+=chain[a][1]
+			total=total.split(',')
+			#print(total)
+			#pdb.set_trace()
+			ret['param']=total
 			fun['child'].append(ret)
 			
 		if chain[i][1]=='=':
@@ -128,6 +140,7 @@ def seeker(chain, i, fun):
 				#pdb.set_trace() 
 			else:
 				const['title']="const"
+				#pdb.set_trace() ##########################
 				const['value']=chain[i+1][1]
 				ass['child'].append(const)
 			fun['child'].append(ass)
@@ -186,6 +199,7 @@ with open(source_file, 'r') as infile, open(ast_file, 'w') as outfile:
     print(s)
     chain = []
     for i in range(0, len(source)):#the lexer
+    	
     	if s[i] in types:
     		print("T: "+s[i])
     		chain.append(('t',s[i]))
@@ -223,7 +237,12 @@ with open(source_file, 'r') as infile, open(ast_file, 'w') as outfile:
     			chain.append(('e',s[i]))
     		else:
     			print("I: "+s[i])
-    			chain.append(('i',s[i]))
+    			#chain.append(('i',s[i]))
+    			if s[i+1]=='"':
+    				chain.append(('i',s[i]+' "'))
+    			else:
+    				chain.append(('i',s[i]))
+    			i+=1
     		continue
     	
     	

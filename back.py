@@ -34,10 +34,18 @@ def scope_crawl(i,var):
 		return scope_crawl(i['parent'],var)
 def extern_handle(i):
 	#pdb.set_trace()
-	i['code']="""lea     rdi, [rbp-{0}H]
+	if len(i['param'])==1:
+		i['code']="""lea     rdi, [rbp-{0}H]
         mov     eax, 0
         call    {1}
 """.format(scope_crawl(i,i['param'][0]),i['fun'])
+	else:
+		print("multiple param detected")##todo, handle when parameter is int OR text
+		i['code']="""mov     esi, dword [rbp-{1}H]
+        lea     rdi, [rbp-{0}H]
+        mov     eax, 0
+        call    {2}
+""".format(scope_crawl(i,i['param'][0]),scope_crawl(i,i['param'][1]),i['fun'])
 	
 def if_handle(i, parent):#can't i get the parent from parent, why am i passing this in still...?
 	#print(i)

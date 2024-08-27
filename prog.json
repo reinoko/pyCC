@@ -23,7 +23,7 @@
         "child": [
           {
             "title": "const",
-            "value": "\"%i"
+            "value": "\"%i \""
           }
         ]
       },
@@ -31,7 +31,35 @@
         "title": "extern block",
         "fun": "printf",
         "param": [
-          "text,"
+          "text",
+          "i"
+        ]
+      },
+      {
+        "title": "assignment block",
+        "variable": "i",
+        "child": [
+          {
+            "title": "addition",
+            "child": [
+              {
+                "title": "just var",
+                "value": "i"
+              },
+              {
+                "title": "const",
+                "value": "68"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "extern block",
+        "fun": "printf",
+        "param": [
+          "text",
+          "i"
         ]
       },
       {
