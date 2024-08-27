@@ -3,19 +3,14 @@
 int main() {
     int i = 1;
     int total = 0;
-    int aa = 0;
-    int bb = 1;
-    int max = 200;
+    int max = 8;
     char num[] = "%i ";
     while(i){
+    	printf(num, total);
+    	total = total + 1;
     	if(max < total){
     		i = 0;
     	}
-    	total = aa + bb;
-    	printf(num, total);
-    	aa = bb;
-    	bb = total;
-    	
     }
     return 0;
 }
