@@ -2,17 +2,20 @@
 
 int main() {
     int i = 1;
-    int count = 0;
-    int max = 2;
-    char text[] = "I: %i ";
+    int total = 0;
+    int aa = 0;
+    int bb = 1;
+    int max = 200;
+    char num[] = "%i ";
     while(i){
-    	printf(text, count);
-    	if(max < count){
+    	if(max < total){
     		i = 0;
     	}
-    	count = count + 1;
+    	total = aa + bb;
+    	printf(num, total);
+    	aa = bb;
+    	bb = total;
+    	
     }
     return 0;
 }
-
-
