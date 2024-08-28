@@ -46,6 +46,36 @@ def extern_handle(i):
         mov     eax, 0
         call    {2}
 """.format(scope_crawl(i,i['param'][0]),scope_crawl(i,i['param'][1]),i['fun'])
+
+def while_handle(i):
+	print("handling while loop")
+	#pdb.set_trace()
+	global branch_count
+	branch_count+=1
+	i['child'][0]['branch_cmp']=branch_count
+	branch_count+=1
+	i['child'][0]['branch_start']=branch_count
+	i['child'][0]['code']="""
+        jmp     ?_00{0}
+?_00{1}:
+""".format(i['child'][0]['branch_cmp'],i['child'][0]['branch_start'])
+	
+	i['child'][1]['scope']={}
+		#pdb.set_trace()
+	i['child'][1]['scope']['BASE']=i['parent']['scope']['BASE']#TODO THIS WILL LIKELY NOT WORK WHEN DRILLING DOWN?? We want to inherit the current stack position
+	i['child'][1]['parent']=i
+	for x in i['child'][1]['child']:
+		x['parent']=i['child'][1]
+		#pdb.set_trace()
+		x['code']=''
+		#x['ecode']=''
+		child_handle(x,x)
+	#put the branch flag
+	i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
+?_00{0}:
+        cmp     dword [rbp-{1}H], 0
+        jnz     ?_00{2}
+""".format(i['child'][0]['branch_cmp'],scope_crawl(i,i['child'][0]['variable1']),i['child'][0]['branch_start'])
 	
 def if_handle(i, parent):#can't i get the parent from parent, why am i passing this in still...?
 	#print(i)
@@ -78,12 +108,29 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			child_handle(x,parent)
 		#pdb.set_trace()
 		#print("WHAT THE HALLLLL")
-		i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""?_00{}:
+		i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
+?_00{}:
 """.format(i['child'][0]['branch'])
 		#i['ecode']="""
 #?_00{}:
 #""".format(i['child'][0]['branch'])
-
+def var_assignment(i):
+	print("handling the var ass")
+	if i['child'][0]['title']=='addition':
+		print("handling var addition")
+		#pdb.set_trace()
+		i['code']="""mov     edx, dword [rbp-{0}H]
+        mov     eax, dword [rbp-{1}H]
+        add     eax, edx
+        mov     dword [rbp-{2}H], eax
+""".format(scope_crawl(i,i['child'][0]['child'][0]['value']),scope_crawl(i,i['child'][0]['child'][1]['value']),scope_crawl(i,i['variable']))
+	else:
+	#todo handle new and old later
+	#pdb.set_trace()
+		i['code']="""mov     eax, dword [rbp-{1}H]
+mov     dword [rbp-{0}H], eax
+""".format(scope_crawl(i,i['variable']),scope_crawl(i,i['child'][0]['value']))
+	
 def const_assignment(i,parent):
 	print("handling the const ass")
 	if i['title']=="new assignment block":
@@ -117,7 +164,7 @@ def const_assignment(i,parent):
 
 
 	elif i['title']=="assignment block":#Let's only support addition assignment for existing vars
-		print("TODO, add the code here :3")
+		#print("TODO, add the code here :3")
 		
 		if i['child'][0]['title']=="addition":#docs, i dont think there is a higher level way of dealing with this on x86. Adding a const value to a value in memory is a completely diff operation to just an assignment of a value. Is there a higher level way of splitting handing const value vs just var?
 			print("Handling addition")
@@ -163,7 +210,14 @@ def child_handle(chunk,parent):#this should only be called when scope opens up, 
 		if(i=='title'):
 			if(chunk['title']=='assignment block' or chunk['title']=='new assignment block'):
 				print("found assignment")
-				const_assignment(chunk, chunk)
+				if 'child' in chunk['child'][0]:
+					if chunk['child'][0]['child'][1]['title']=='const':
+						const_assignment(chunk, chunk)
+						continue
+				if chunk['child'][0]['title']=='const':
+					const_assignment(chunk, chunk)
+				else:
+					var_assignment(chunk)
 			elif(chunk['title']=='if block'):
 				print("found if")
 				#chunk['parent']=parent
@@ -171,6 +225,8 @@ def child_handle(chunk,parent):#this should only be called when scope opens up, 
 				if_handle(chunk, chunk)
 			elif(chunk['title']=='extern block'):
 				extern_handle(chunk)
+			elif(chunk['title']=='while block'):
+				while_handle(chunk)
 			elif(chunk['title']=='return block'):
 				ret_handle(chunk);
 				print("found return")

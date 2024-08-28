@@ -2,19 +2,15 @@
 
 int main() {
     int i = 1;
-    int count = 0;
-    int max = 2;
-    char text[] = "I: ";
+    int total = 0;
+    int max = 8;
     char num[] = "%i ";
     while(i){
-    	printf(text);
-    	printf(num, count);
-    	if(max < count){
+    	printf(num, total);
+    	total = total + 1;
+    	if(max < total){
     		i = 0;
     	}
-    	count = count + 1;
     }
     return 0;
 }
-
-

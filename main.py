@@ -9,7 +9,7 @@ ast_file = os.path.splitext(source_file)[0] + ".json"
 types = ('int','char')
 flags = ('(',')','if','else','=','<')#rename to operators...
 signals = ('{','}',';')
-commands = ('return')
+commands = ('return','while')
 identifier = '[a-zA-Z]*' #regex match this...
 literal = '[0-9]+'
 ext_functions = ('printf')
@@ -36,7 +36,40 @@ def seeker(chain, i, fun):
 			break
 			#pdb.set_trace()
 	while i<x:
-		
+		if chain[i][1]=='while':
+			print("Found while")
+			whl = Node.copy()
+			whl['title']="while block"
+			
+			
+			whl['child']=[]
+			comp = Node.copy()
+			comp['variable1']=chain[i+2][1]#atm we will only implement when var is 1 or not
+			
+			whl['child'].append(comp)
+			stat1 = Node.copy()
+			stat1['title']="statement 1"
+			stat1['child']=[]
+			#pdb.set_trace()
+			seeker(chain, i+4, stat1)
+			whl['child'].append(stat1)
+			fun['child'].append(whl)
+			
+			y=0
+			open_b=0
+			for y in range(i,len(chain)):
+				if chain[y][1]=='{':
+					open_b+=1
+				if chain[y][1]=='}':
+					open_b-=1
+				if chain[y][1]=='}' and open_b==0:
+					break
+			#pdb.set_trace()
+			i=y
+			
+			
+			
+			
 			
 		if chain[i][1]=='return':
 			print("Found return")
@@ -139,8 +172,12 @@ def seeker(chain, i, fun):
 				ass['child'].append(const)
 				#pdb.set_trace() 
 			else:
-				const['title']="const"
+				
 				#pdb.set_trace() ##########################
+				if chain[i+1][0]=='i':
+					const['title']="var"
+				else:
+					const['title']="const"
 				const['value']=chain[i+1][1]
 				ass['child'].append(const)
 			fun['child'].append(ass)
@@ -239,7 +276,7 @@ with open(source_file, 'r') as infile, open(ast_file, 'w') as outfile:
     			print("I: "+s[i])
     			#chain.append(('i',s[i]))
     			if s[i+1]=='"':
-    				chain.append(('i',s[i]+' "'))
+    				chain.append(('STR',s[i]+' "'))
     			else:
     				chain.append(('i',s[i]))
     			i+=1
