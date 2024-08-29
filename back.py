@@ -35,14 +35,14 @@ def scope_crawl(i,var):
 def extern_handle(i):
 	#pdb.set_trace()
 	if len(i['param'])==1:
-		i['code']="""lea     rdi, [rbp-{0}H]	;extern begin
+		i['code']="""lea     rdi, [rbp-{0}]	;extern begin
         mov     eax, 0
         call    {1}	;extern end
 """.format(scope_crawl(i,i['param'][0]),i['fun'])
 	else:
 		print("multiple param detected")##todo, handle when parameter is int OR text
-		i['code']="""mov     esi, dword [rbp-{1}H] ;extern multi
-        lea     rdi, [rbp-{0}H]
+		i['code']="""mov     esi, dword [rbp-{1}] ;extern multi
+        lea     rdi, [rbp-{0}]
         mov     eax, 0
         call    {2}	;extern multi end
 """.format(scope_crawl(i,i['param'][0]),scope_crawl(i,i['param'][1]),i['fun'])
@@ -97,7 +97,7 @@ def while_handle(i):
 	 
 	g['code']+="""
 ?_00{0}:;while cmp endcode
-        cmp     dword [rbp-{1}H], 0
+        cmp     dword [rbp-{1}], 0
         jnz     ?_00{2} ;while cmp done
 """.format(i['child'][0]['branch_cmp'],scope_crawl(i,i['child'][0]['variable1']),i['child'][0]['branch_start'])
 	
@@ -114,8 +114,8 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			i['child'][0]['branch']=branch_count
 			
 			i['child'][0]['code']="""
-        mov     eax, dword [rbp-{0}H]	;if start
-        cmp     eax, dword [rbp-{1}H]
+        mov     eax, dword [rbp-{0}]	;if start
+        cmp     eax, dword [rbp-{1}]
         jge     ?_00{2}	;if exit to endcode
 """.format(scope_crawl(i,i['child'][0]['variable1']),scope_crawl(i,i['child'][0]['variable2']),i['child'][0]['branch'])#todo fix this
 		print("what happens after here?")
@@ -143,16 +143,16 @@ def var_assignment(i):
 	if i['child'][0]['title']=='addition':
 		print("handling var addition")
 		#pdb.set_trace()
-		i['code']="""mov     edx, dword [rbp-{0}H]	;var assignment add
-        mov     eax, dword [rbp-{1}H]
+		i['code']="""mov     edx, dword [rbp-{0}]	;var assignment add
+        mov     eax, dword [rbp-{1}]
         add     eax, edx
-        mov     dword [rbp-{2}H], eax	;var done
+        mov     dword [rbp-{2}], eax	;var done
 """.format(scope_crawl(i,i['child'][0]['child'][0]['value']),scope_crawl(i,i['child'][0]['child'][1]['value']),scope_crawl(i,i['variable']))
 	else:
 	#todo handle new and old later
 	#pdb.set_trace()
-		i['code']="""mov     eax, dword [rbp-{1}H]	;var assignment
-mov     dword [rbp-{0}H], eax	;var done
+		i['code']="""mov     eax, dword [rbp-{1}]	;var assignment
+mov     dword [rbp-{0}], eax	;var done
 """.format(scope_crawl(i,i['variable']),scope_crawl(i,i['child'][0]['value']))
 	
 def const_assignment(i,parent):
@@ -172,8 +172,8 @@ def const_assignment(i,parent):
 			print(table)
 			table.reverse()
 			final=''.join(table)
-			i['code']="""mov     dword [rbp-{0}H], {1}	;const assignment array
-        mov     byte [rbp-{2}H], 0	;const end
+			i['code']="""mov     dword [rbp-{0}], {1}	;const assignment array
+        mov     byte [rbp-{2}], 0	;const end
 """.format(scope_crawl(i,i['variable']),final+"H",abs(scope_crawl(i,i['variable'])-len(i['child'][0]['value'])))
 		else:
 			i['parent']['scope'][i['variable']]=i['parent']['scope']['BASE']
@@ -183,7 +183,7 @@ def const_assignment(i,parent):
 	#chunk['scope'].append({"a":0})
 	#todo we need to know when the assignment is new or shares a higher scope
 	#print(i)
-			i['code']="""mov     dword [rbp-{0}H], {1}	;const assignment /end
+			i['code']="""mov     dword [rbp-{0}], {1}	;const assignment /end
 """.format(i['parent']['scope'][i['variable']],i['child'][0]['value'])
 
 
@@ -195,18 +195,18 @@ def const_assignment(i,parent):
 			#todo fix the code, when adding to the same var it is useless to mov the value to the same slot.
 			#we are assuming we are only ever handling adding vars to numbers, nothing else atm
 			
-			i['code']="""mov     eax, dword [rbp-{0}H]	;const ass addition
+			i['code']="""mov     eax, dword [rbp-{0}]	;const ass addition
         add     eax, {1}
-        mov     dword [rbp-{2}H], eax			;const end
+        mov     dword [rbp-{2}], eax			;const end
 """.format(scope_crawl(i,i['child'][0]['child'][0]['value']),i['child'][0]['child'][1]['value'], scope_crawl(i,i['variable']))
 			#pdb.set_trace()
 		else:
 		
 			if len(i['child'][0]['value'])==(1+2):#account for the stupid quotes
-				i['code']="""mov     byte [rbp-{0}H], {1}	;const smth \end
+				i['code']="""mov     byte [rbp-{0}], {1}	;const smth \end
 """.format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 			else:
-				i['code']="""mov     dword [rbp-{0}H], {1}	;const smth \end
+				i['code']="""mov     dword [rbp-{0}], {1}	;const smth \end
 """.format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 	#TODO handle when reassignment
 	elif i['title']=="return block":#Todo, there is probably a better spot for this
@@ -222,7 +222,7 @@ def ret_handle(chunk):
 		const_assignment(chunk,None)
 	elif(chunk['child'][0]['title']=='just var'):
 		print("adding ret code for var")
-		chunk['code']="""mov     eax, dword [rbp-{0}H]	;ret block var
+		chunk['code']="""mov     eax, dword [rbp-{0}]	;ret block var
         leave
         ret	;ret block var end""".format(scope_crawl(chunk,'c'))
 
