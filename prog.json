@@ -1,0 +1,130 @@
+{
+  "title": "_start",
+  "child": {
+    "title": "main",
+    "type": "int",
+    "child": [
+      {
+        "title": "new assignment block",
+        "type": "int",
+        "variable": "i",
+        "child": [
+          {
+            "title": "const",
+            "value": "1"
+          }
+        ]
+      },
+      {
+        "title": "new assignment block",
+        "type": "int",
+        "variable": "total",
+        "child": [
+          {
+            "title": "const",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "title": "new assignment block",
+        "type": "int",
+        "variable": "max",
+        "child": [
+          {
+            "title": "const",
+            "value": "8"
+          }
+        ]
+      },
+      {
+        "title": "new assignment block",
+        "type": "char",
+        "variable": "num",
+        "array": true,
+        "child": [
+          {
+            "title": "const",
+            "value": "\"%i \""
+          }
+        ]
+      },
+      {
+        "title": "while block",
+        "child": [
+          {
+            "title": "",
+            "variable1": "i"
+          },
+          {
+            "title": "statement 1",
+            "child": [
+              {
+                "title": "extern block",
+                "fun": "printf",
+                "param": [
+                  "num",
+                  "total"
+                ]
+              },
+              {
+                "title": "assignment block",
+                "variable": "total",
+                "child": [
+                  {
+                    "title": "addition",
+                    "child": [
+                      {
+                        "title": "just var",
+                        "value": "total"
+                      },
+                      {
+                        "title": "const",
+                        "value": "1"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "if block",
+                "child": [
+                  {
+                    "title": "",
+                    "variable1": "max",
+                    "variable2": "total",
+                    "operation": "<"
+                  },
+                  {
+                    "title": "statement 1",
+                    "child": [
+                      {
+                        "title": "assignment block",
+                        "variable": "i",
+                        "child": [
+                          {
+                            "title": "const",
+                            "value": "0"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "return block",
+        "child": [
+          {
+            "title": "const",
+            "value": "0"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -6,11 +6,11 @@ int main() {
     int max = 8;
     char num[] = "%i ";
     while(i){
-    	printf(num, total);
-    	total = total + 1;
-    	if(max < total){
-    		i = 0;
-    	}
+        printf(num, total);
+        total = total + 1;
+        if(max < total){
+                i = 0;
+        }
     }
     return 0;
 }

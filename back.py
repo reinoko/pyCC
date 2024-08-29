@@ -35,17 +35,34 @@ def scope_crawl(i,var):
 def extern_handle(i):
 	#pdb.set_trace()
 	if len(i['param'])==1:
-		i['code']="""lea     rdi, [rbp-{0}H]
+		i['code']="""lea     rdi, [rbp-{0}H]	;extern begin
         mov     eax, 0
-        call    {1}
+        call    {1}	;extern end
 """.format(scope_crawl(i,i['param'][0]),i['fun'])
 	else:
 		print("multiple param detected")##todo, handle when parameter is int OR text
-		i['code']="""mov     esi, dword [rbp-{1}H]
+		i['code']="""mov     esi, dword [rbp-{1}H] ;extern multi
         lea     rdi, [rbp-{0}H]
         mov     eax, 0
-        call    {2}
+        call    {2}	;extern multi end
 """.format(scope_crawl(i,i['param'][0]),scope_crawl(i,i['param'][1]),i['fun'])
+
+
+
+def furthest_code(tree):#black magic
+	#best = None
+	#if('child' in tree and 'code' in tree):
+	#	best = furthest_code(tree['child'][len(tree['child'])-1])
+	#elif('child' in tree):
+	#	return furthest_code(tree['child'][len(tree['child'])-1])
+	if('child' not in tree and 'code' in tree):
+		return tree
+	elif ('child' in tree):
+		if ('child' not in tree['child'][len(tree['child'])-1]):#we want to get the deepest that has code and no children but keep drilling down without getting stuck
+			return tree
+		else:
+			return furthest_code(tree['child'][len(tree['child'])-1])
+		
 
 def while_handle(i):
 	print("handling while loop")
@@ -56,25 +73,32 @@ def while_handle(i):
 	branch_count+=1
 	i['child'][0]['branch_start']=branch_count
 	i['child'][0]['code']="""
-        jmp     ?_00{0}
-?_00{1}:
+        jmp     ?_00{0} ;goto while cmp section
+?_00{1}: ;start while
 """.format(i['child'][0]['branch_cmp'],i['child'][0]['branch_start'])
 	
 	i['child'][1]['scope']={}
 		#pdb.set_trace()
 	i['child'][1]['scope']['BASE']=i['parent']['scope']['BASE']#TODO THIS WILL LIKELY NOT WORK WHEN DRILLING DOWN?? We want to inherit the current stack position
 	i['child'][1]['parent']=i
+	y=None
 	for x in i['child'][1]['child']:
 		x['parent']=i['child'][1]
 		#pdb.set_trace()
 		x['code']=''
 		#x['ecode']=''
 		child_handle(x,x)
+		y=x#will set the last child as the child to add end code to
 	#put the branch flag
-	i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
-?_00{0}:
+	g = furthest_code(y)#todo may have to migrate this to the if handler as well
+	#pdb.set_trace()
+	#i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
+	#todo, research this further, seems brittle
+	 
+	g['code']+="""
+?_00{0}:;while cmp endcode
         cmp     dword [rbp-{1}H], 0
-        jnz     ?_00{2}
+        jnz     ?_00{2} ;while cmp done
 """.format(i['child'][0]['branch_cmp'],scope_crawl(i,i['child'][0]['variable1']),i['child'][0]['branch_start'])
 	
 def if_handle(i, parent):#can't i get the parent from parent, why am i passing this in still...?
@@ -90,9 +114,9 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 			i['child'][0]['branch']=branch_count
 			
 			i['child'][0]['code']="""
-        mov     eax, dword [rbp-{0}H]
+        mov     eax, dword [rbp-{0}H]	;if start
         cmp     eax, dword [rbp-{1}H]
-        jge     ?_00{2}
+        jge     ?_00{2}	;if exit to endcode
 """.format(scope_crawl(i,i['child'][0]['variable1']),scope_crawl(i,i['child'][0]['variable2']),i['child'][0]['branch'])#todo fix this
 		print("what happens after here?")
 		i['child'][1]['scope']={}
@@ -109,7 +133,7 @@ def if_handle(i, parent):#can't i get the parent from parent, why am i passing t
 		#pdb.set_trace()
 		#print("WHAT THE HALLLLL")
 		i['child'][1]['child'][len(i['child'][1]['child'])-1]['code']+="""
-?_00{}:
+?_00{}:;if endcode
 """.format(i['child'][0]['branch'])
 		#i['ecode']="""
 #?_00{}:
@@ -119,16 +143,16 @@ def var_assignment(i):
 	if i['child'][0]['title']=='addition':
 		print("handling var addition")
 		#pdb.set_trace()
-		i['code']="""mov     edx, dword [rbp-{0}H]
+		i['code']="""mov     edx, dword [rbp-{0}H]	;var assignment add
         mov     eax, dword [rbp-{1}H]
         add     eax, edx
-        mov     dword [rbp-{2}H], eax
+        mov     dword [rbp-{2}H], eax	;var done
 """.format(scope_crawl(i,i['child'][0]['child'][0]['value']),scope_crawl(i,i['child'][0]['child'][1]['value']),scope_crawl(i,i['variable']))
 	else:
 	#todo handle new and old later
 	#pdb.set_trace()
-		i['code']="""mov     eax, dword [rbp-{1}H]
-mov     dword [rbp-{0}H], eax
+		i['code']="""mov     eax, dword [rbp-{1}H]	;var assignment
+mov     dword [rbp-{0}H], eax	;var done
 """.format(scope_crawl(i,i['variable']),scope_crawl(i,i['child'][0]['value']))
 	
 def const_assignment(i,parent):
@@ -148,8 +172,8 @@ def const_assignment(i,parent):
 			print(table)
 			table.reverse()
 			final=''.join(table)
-			i['code']="""mov     dword [rbp-{0}H], {1}
-        mov     byte [rbp-{2}H], 0
+			i['code']="""mov     dword [rbp-{0}H], {1}	;const assignment array
+        mov     byte [rbp-{2}H], 0	;const end
 """.format(scope_crawl(i,i['variable']),final+"H",abs(scope_crawl(i,i['variable'])-len(i['child'][0]['value'])))
 		else:
 			i['parent']['scope'][i['variable']]=i['parent']['scope']['BASE']
@@ -159,7 +183,7 @@ def const_assignment(i,parent):
 	#chunk['scope'].append({"a":0})
 	#todo we need to know when the assignment is new or shares a higher scope
 	#print(i)
-			i['code']="""mov     dword [rbp-{0}H], {1}
+			i['code']="""mov     dword [rbp-{0}H], {1}	;const assignment /end
 """.format(i['parent']['scope'][i['variable']],i['child'][0]['value'])
 
 
@@ -171,25 +195,25 @@ def const_assignment(i,parent):
 			#todo fix the code, when adding to the same var it is useless to mov the value to the same slot.
 			#we are assuming we are only ever handling adding vars to numbers, nothing else atm
 			
-			i['code']="""mov     eax, dword [rbp-{0}H]
+			i['code']="""mov     eax, dword [rbp-{0}H]	;const ass addition
         add     eax, {1}
-        mov     dword [rbp-{2}H], eax			
+        mov     dword [rbp-{2}H], eax			;const end
 """.format(scope_crawl(i,i['child'][0]['child'][0]['value']),i['child'][0]['child'][1]['value'], scope_crawl(i,i['variable']))
 			#pdb.set_trace()
 		else:
 		
 			if len(i['child'][0]['value'])==(1+2):#account for the stupid quotes
-				i['code']="""mov     byte [rbp-{0}H], {1}
+				i['code']="""mov     byte [rbp-{0}H], {1}	;const smth \end
 """.format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 			else:
-				i['code']="""mov     dword [rbp-{0}H], {1}
+				i['code']="""mov     dword [rbp-{0}H], {1}	;const smth \end
 """.format(scope_crawl(i,i['variable']),i['child'][0]['value'])
 	#TODO handle when reassignment
 	elif i['title']=="return block":#Todo, there is probably a better spot for this
 		print("adding ret code")
-		i['code']="""mov     eax, {0}
-	leave
-	ret 
+		i['code']="""mov     eax, {0}	;ret block
+        leave
+        ret	;ret end
 """.format(i['child'][0]['value'])
 
 def ret_handle(chunk):
@@ -198,9 +222,9 @@ def ret_handle(chunk):
 		const_assignment(chunk,None)
 	elif(chunk['child'][0]['title']=='just var'):
 		print("adding ret code for var")
-		chunk['code']="""mov     eax, dword [rbp-{0}H]
-	leave
-	ret""".format(scope_crawl(chunk,'c'))
+		chunk['code']="""mov     eax, dword [rbp-{0}H]	;ret block var
+        leave
+        ret	;ret block var end""".format(scope_crawl(chunk,'c'))
 
 def child_handle(chunk,parent):#this should only be called when scope opens up, not for assignments etc..
 	if(chunk['title'].startswith("statement")):#skip this, dont drill into statements, they will be passed by their corresponding function, probably stop this from being called at all...
