@@ -30,7 +30,7 @@ def scope_crawl(i,var):
 		 	#return 69
 		 	return i['scope'][var]
 	if('parent' in i):
-		#print("Deeper omori!")
+		print("The deeper we go omori...")
 		return scope_crawl(i['parent'],var)
 def extern_handle(i):
 	#pdb.set_trace()
@@ -193,7 +193,7 @@ def const_assignment(i,parent):
 		if i['child'][0]['title']=="addition":#docs, i dont think there is a higher level way of dealing with this on x86. Adding a const value to a value in memory is a completely diff operation to just an assignment of a value. Is there a higher level way of splitting handing const value vs just var?
 			print("Handling addition")
 			#todo fix the code, when adding to the same var it is useless to mov the value to the same slot.
-			#we are assuming we are only ever handling adding vars to numbers, nothing else atm
+			
 			
 			i['code']="""mov     eax, dword [rbp-{0}]	;const ass addition
         add     eax, {1}
@@ -228,7 +228,7 @@ def ret_handle(chunk):
 
 def child_handle(chunk,parent):#this should only be called when scope opens up, not for assignments etc..
 	if(chunk['title'].startswith("statement")):#skip this, dont drill into statements, they will be passed by their corresponding function, probably stop this from being called at all...
-		print("SKIP WHEN DOES THIS GAME GET GOOD")
+		print("SKIP SKIP")
 		return
 	for i in chunk:
 		if(i=='title'):
@@ -285,8 +285,6 @@ def process(chunk):
 		#print(i)
 		if(i=='child'):
 			print("Found main child:")
-			#print(chunk)
-			#pdb.set_trace()
 			for x in chunk['child']:
 				x['parent']=chunk#correct
 				x['code']=""
